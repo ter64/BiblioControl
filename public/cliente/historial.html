@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Bibliocontrol - Reservas</title>
-    <link rel="icon" href="../imagenes/logo.png" type="image/png" sizes="60x60">
+    <title>Bibliocontrol - Historial</title>
+    <link rel="icon" href="../imagenes/logo.png" type="image/png" sizes="10x10">
     <link rel="stylesheet" href="../css/variables.css">
-    <link rel="stylesheet" href="../css/usuario.css">
+    <link rel="stylesheet" href="../css/cliente.css">
     <link rel="stylesheet" href="../css/dark-mode.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -18,16 +18,16 @@
     <aside class="sidebar">
         <nav class="menu">
             <a href="inicio.html" class="logo">
-                <img src="../imagenes/isl.png" alt="Logo BiblioControl">
+                <img src="../imagenes/isl.png" width="24">
             </a>
             <ul class="menu-items">
                 <li><a href="inicio.html"><i class="fa-solid fa-house"></i><span>Inicio</span></a></li>
                 <li><a href="favoritos.html"><i class="fa-solid fa-heart"></i><span>Favoritos</span></a></li>
-                <li class="active"><a href="reservar.html"><i class="fa-solid fa-bookmark"></i><span>Reservar</span></a></li>
-                <li><a href="historial.html"><i class="fa-solid fa-clock"></i><span>Historial</span></a></li>
+                <li><a href="reservar.html"><i class="fa-solid fa-bookmark"></i><span>Reservar</span></a></li>
+                <li class="active"><a href="historial.html"><i class="fa-solid fa-clock"></i><span>Historial</span></a></li>
                 <li><a href="config.html"><i class="fa-solid fa-gear"></i><span>Configuración</span></a></li>
             </ul>
-
+            
             <div class="sidebar-footer">
                 <button type="button" id="btnDarkMode" class="btn-icon" title="Cambiar tema">
                     <i class="fa-solid fa-moon"></i>
@@ -46,10 +46,19 @@
             <section class="content-area">
                 
                 <div class="section-header">
-                    <h3>Mis Reservas</h3>
+                    <h3>Historial y Notificaciones</h3>
+                    <div class="historial-filtros">
+                        <button type="button" class="filtro-btn activo" data-estado="devuelto">Devueltos</button>
+                        <button type="button" class="filtro-btn" data-estado="activo">Activos</button>
+                        <button type="button" class="filtro-btn" data-estado="vencido">Vencidos</button>
+                        <button type="button" class="filtro-btn" data-estado="multa">Multas</button>
+                        <button type="button" class="filtro-btn" data-estado="reserva">Reservas</button>
+                        <button type="button" class="filtro-btn" data-estado="notificacion">Notificaciones</button>
+                    </div>
                 </div>
-                <div class="reservar-lista" id="reservasContainer">
-                    <p>Cargando reservas...</p>
+
+                <div class="historial-lista" id="historialContainer">
+                    <p>Cargando historial...</p>
                 </div>
 
             </section>
@@ -57,10 +66,9 @@
         </main>
     </div>
 </div>
-
 <script type="module">
-    import { initReservas } from '../js/api-usuario.js';
-    initReservas();
+    import { initHistorial } from '../js/api-cliente.js';
+    initHistorial();
 </script>
 </body>
 </html>

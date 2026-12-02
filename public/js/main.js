@@ -5,7 +5,6 @@ const CONTRASENA_AUTH = 'gestionada-por-supabase-auth';
 function traducirError(error) {
     const msg = error?.message ?? '';
     if (/invalid login credentials/i.test(msg)) return 'Correo o contraseña incorrectos.';
-    if (/email not confirmed/i.test(msg)) return 'Todavía no confirmaste tu correo. Revisá tu bandeja de entrada.';
     if (/already registered/i.test(msg)) return 'Ese correo ya está registrado. Iniciá sesión.';
     if (/password should be at least/i.test(msg)) return 'La contraseña es muy corta (mínimo 6 caracteres).';
     return msg;
@@ -83,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 if (authError) throw authError;
 
-                // con "confirmar email" activado, un correo repetido no da error: llega sin identidades
                 if (!authData.user || authData.user.identities?.length === 0) {
                     throw new Error('Ese correo ya está registrado. Iniciá sesión.');
                 }
@@ -135,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.href = './administrador/inicio-admin.html';
                 } else {
                     await asegurarPerfilCliente(data.user);
-                    window.location.href = './usuario/inicio.html';
+                    window.location.href = './cliente/inicio.html';
                 }
             } catch (error) {
                 console.error('FALLO LOGIN:', error);

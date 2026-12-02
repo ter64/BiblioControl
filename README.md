@@ -26,19 +26,19 @@ Sistema web diseñado para facilitar y optimizar la gestión integral de una bib
 BiblioControl/
 ├── public/
 │   ├── administrador/       # Vistas del panel de administración
-│   ├── usuario/             # Vistas del lector
+│   ├── cliente/             # Vistas del lector
 │   ├── css/                 # Hojas de estilo
 │   ├── imagenes/            # Recursos gráficos y portadas de libros
-│   ├── api/            
 │   │   └── config.js        # Inicialización del cliente Supabase
 │   ├── bd/            
 │   │   └── supabase.sql     # Codigo para ejecutar en Supabase SQL
 │   ├── js/
 │   │   ├── api-admin.js     # Consultas y lógica de comunicación con Supabase
-│   │   ├── api-usuario.js
+│   │   ├── api-cliente.js
 │   │   ├── recuperar.js
 │   │   └── main.js          # Manejo del DOM, eventos y animaciones de interfaz
-│   └── index.html           # Pantalla principal de Inicio de Sesión y Registro
+│   ├── index.html           # Pantalla principal de Inicio de Sesión y Registro
+│   └── recuperar.html
 ├── .env                     # Variables para autenticación
 ├── .gitignore               # Archivos excluidos del repositorio
 └── README.md                # Documentación del proyecto

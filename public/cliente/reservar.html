@@ -2,12 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Bibliocontrol - Favoritos</title>
-    <link rel="icon" href="../imagenes/logo.png" type="image/png" sizes="10x10">
+    <title>Bibliocontrol - Reservas</title>
+    <link rel="icon" href="../imagenes/logo.png" type="image/png" sizes="60x60">
     <link rel="stylesheet" href="../css/variables.css">
-    <link rel="stylesheet" href="../css/usuario.css">
+    <link rel="stylesheet" href="../css/cliente.css">
     <link rel="stylesheet" href="../css/dark-mode.css">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,16 +18,16 @@
     <aside class="sidebar">
         <nav class="menu">
             <a href="inicio.html" class="logo">
-                <img src="../imagenes/isl.png" width="24">
+                <img src="../imagenes/isl.png" alt="Logo BiblioControl">
             </a>
             <ul class="menu-items">
                 <li><a href="inicio.html"><i class="fa-solid fa-house"></i><span>Inicio</span></a></li>
-                <li class="active"><a href="favoritos.html"><i class="fa-solid fa-heart"></i><span>Favoritos</span></a></li>
-                <li><a href="reservar.html"><i class="fa-solid fa-bookmark"></i><span>Reservar</span></a></li>
+                <li><a href="favoritos.html"><i class="fa-solid fa-heart"></i><span>Favoritos</span></a></li>
+                <li class="active"><a href="reservar.html"><i class="fa-solid fa-bookmark"></i><span>Reservar</span></a></li>
                 <li><a href="historial.html"><i class="fa-solid fa-clock"></i><span>Historial</span></a></li>
                 <li><a href="config.html"><i class="fa-solid fa-gear"></i><span>Configuración</span></a></li>
             </ul>
-            
+
             <div class="sidebar-footer">
                 <button type="button" id="btnDarkMode" class="btn-icon" title="Cambiar tema">
                     <i class="fa-solid fa-moon"></i>
@@ -41,33 +40,27 @@
     </aside>
 
     <div class="dashboard-body">
+        
         <main class="dashboard dashboard--full">
+
             <section class="content-area">
                 
                 <div class="section-header">
-                    <h3>Favoritos</h3>
-                    <span id="favoritosContador" class="contador-favoritos">0</span>
+                    <h3>Mis Reservas</h3>
                 </div>
-                
-                <div class="fav-lista" id="favListaContainer">
-                    <p>Cargando favoritos...</p>
-                    <div class="fav-item">
-                        <div class="fav-info">
-                            <strong>${titulo}</strong>
-                            <span>${categoria}</span>
-                        </div>
-                        <button class="fav-btn-remove" data-id="${fav.id}">...</button>
-                    </div>
+                <div class="reservar-lista" id="reservasContainer">
+                    <p>Cargando reservas...</p>
                 </div>
 
             </section>
+
         </main>
     </div>
 </div>
 
 <script type="module">
-    import { initFavoritos } from '../js/api-usuario.js';
-    initFavoritos();
+    import { initReservas } from '../js/api-cliente.js';
+    initReservas();
 </script>
 </body>
 </html>
