@@ -8,6 +8,7 @@
   },
   "test": "echo \"Error: no test specified\" && exit 1",
   "dependencies": {
+    "@supabase/auth-js": "^2.120.0",
     "@supabase/server": "^1.9.2",
     "@supabase/supabase-js": "^2.45.0"
   },
