@@ -700,6 +700,7 @@ async function cargarMultas() {
                 ${m.estado === 'pendiente'
                     ? `<button type="button" data-pagar-multa="${m.id_multa}">Marcar pagada</button>`
                     : ''}
+                <button type="button" data-eliminar-multa="${m.id_multa}">Eliminar</button>
             </td>
         </tr>
     `).join('') || '<tr><td colspan="6">Todavía no hay multas.</td></tr>';
