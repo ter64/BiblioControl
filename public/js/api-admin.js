@@ -51,8 +51,17 @@ function estadoBadge(estado) {
     return `<span class="estado-badge estado-${e}">${e}</span>`;
 }
 
-const CONTRASENA_AUTH = 'gestionada-por-supabase-auth';
+async function insertar(tabla, fila) {
+    const { data, error } = await supabase.from(tabla).insert(fila).select();
+    console.log(`[insertar ${tabla}]`, { data, error });
+    if (error) return { error };
+    if (!data?.length) {
+        return { error: { message: `La base no confirmó el guardado en "${tabla}". Revisá los permisos (RLS) y que estés logueado como admin.` } };
+    }
+    return { data: data[0] };
+}
 
+const CONTRASENA_AUTH = 'gestionada-por-supabase-auth';
 
 const CLASE_OSCURO = 'dark-mode';
 const CLAVE_TEMA = 'tema';
@@ -165,7 +174,13 @@ export async function initInicio() {
         return { estado, count: count ?? 0 };
     }));
 
-    // Actividad reciente
+    const tbodyEstados = document.getElementById('tabla-estados');
+    if (tbodyEstados) {
+        tbodyEstados.innerHTML = conteos
+            .map(c => `<tr><td>${estadoBadge(c.estado)}</td><td>${c.count}</td></tr>`)
+            .join('');
+    }
+
     const lista = document.getElementById('lista-actividad');
     if (lista) {
         const { data: actividad, error: errAct } = await supabase
@@ -214,7 +229,23 @@ export async function initLibros() {
         if (form.elements['descripcion']) libro.descripcion = valor(form, 'descripcion') || null;
         if (form.elements['imagen_url']) libro.imagen_url = valor(form, 'imagen_url') || null;
 
-        const { error } = await supabase.from('libros').insert(libro);
+        if (libroEditandoId) {
+            const { data, error } = await supabase
+                .from('libros')
+                .update(libro)
+                .eq('id_libro', libroEditandoId)
+                .select();
+
+            if (error) return alert('Error: ' + error.message);
+            if (!data?.length) return alert('No se pudo actualizar el libro. Revisá los permisos (RLS).');
+
+            alert('Libro actualizado');
+            salirModoEdicion(form);
+            cargarLibros();
+            return;
+        }
+
+        const { error } = await insertar('libros', libro);
         if (error) return alert('Error: ' + error.message);
 
         alert('Libro guardado');
@@ -228,7 +259,7 @@ export async function initLibros() {
         const nombre = valor(form, 'nombre_categoria');
         if (!nombre) return;
 
-        const { error } = await supabase.from('categorias').insert({ nombre_categoria: nombre });
+        const { error } = await insertar('categorias', { nombre_categoria: nombre });
         if (error) {
             return alert(error.code === '23505' ? 'Esa categoría ya existe.' : 'Error: ' + error.message);
         }
@@ -236,6 +267,14 @@ export async function initLibros() {
         alert('Categoría guardada');
         form.reset();
         cargarCategorias();
+    });
+
+    document.getElementById('tabla-libros')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-editar-libro]');
+        if (!btn) return;
+
+        const libro = librosCargados.get(Number(btn.dataset.editarLibro));
+        if (libro) entrarModoEdicion(document.getElementById('form-libro'), libro);
     });
 
     document.getElementById('tabla-libros')?.addEventListener('click', async (e) => {
@@ -259,6 +298,53 @@ export async function initLibros() {
     });
 }
 
+let libroEditandoId = null;
+let librosCargados = new Map();
+
+function entrarModoEdicion(form, libro) {
+    if (!form) return;
+    libroEditandoId = libro.id_libro;
+
+    const poner = (nombre, contenido) => {
+        if (form.elements[nombre]) form.elements[nombre].value = contenido ?? '';
+    };
+    poner('titulo', libro.titulo);
+    poner('subtitulo', libro.subtitulo);
+    poner('id_categoria', libro.id_categoria);
+    poner('precio', libro.precio);
+    poner('stock', libro.stock);
+    poner('descripcion', libro.descripcion);
+    poner('imagen_url', libro.imagen_url); 
+
+    const boton = form.querySelector('button[type="submit"]');
+    if (boton) {
+        if (!boton.dataset.textoOriginal) boton.textContent && (boton.dataset.textoOriginal = boton.textContent);
+        boton.textContent = 'Actualizar Libro';
+
+        if (!document.getElementById('btn-cancelar-edicion')) {
+            const cancelar = document.createElement('button');
+            cancelar.type = 'button';
+            cancelar.id = 'btn-cancelar-edicion';
+            cancelar.className = 'btn-admin btn-cancelar';
+            cancelar.textContent = 'Cancelar';
+            cancelar.addEventListener('click', () => salirModoEdicion(form));
+            boton.after(cancelar);
+        }
+    }
+
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.elements['titulo']?.focus();
+}
+
+function salirModoEdicion(form) {
+    libroEditandoId = null;
+    form?.reset();
+
+    const boton = form?.querySelector('button[type="submit"]');
+    if (boton && boton.dataset.textoOriginal) boton.textContent = boton.dataset.textoOriginal;
+    document.getElementById('btn-cancelar-edicion')?.remove();
+}
+
 async function cargarLibros() {
     const tbody = document.getElementById('tabla-libros');
     if (!tbody) return;
@@ -274,6 +360,8 @@ async function cargarLibros() {
         return;
     }
 
+    librosCargados = new Map(data.map(l => [l.id_libro, l]));
+
     tbody.innerHTML = data.map(l => `
         <tr>
             <td>${l.id_libro}</td>
@@ -282,7 +370,10 @@ async function cargarLibros() {
             <td>${escapeHtml(l.categorias?.nombre_categoria ?? 'Sin categoría')}</td>
             <td>${l.precio}</td>
             <td>${l.stock}</td>
-            <td><button type="button" data-eliminar-libro="${l.id_libro}">Eliminar</button></td>
+            <td>
+                <button type="button" data-editar-libro="${l.id_libro}">Editar</button>
+                <button type="button" data-eliminar-libro="${l.id_libro}">Eliminar</button>
+            </td>
         </tr>
     `).join('') || '<tr><td colspan="7">Todavía no hay libros.</td></tr>';
 }
@@ -362,7 +453,7 @@ function configurarAlta(idForm, tabla, mensajeOk, recargar) {
             return alert('Error: ' + error.message);
         }
 
-        const { error: errInsert } = await supabase.from(tabla).insert({
+        const { error: errInsert } = await insertar(tabla, {
             auth_user_id: data.user.id,
             nombre,
             correo_electronico: correo,
@@ -463,7 +554,6 @@ async function cargarAdministradores(admin) {
         </tr>
     `).join('');
 }
-
 export async function initPrestamos() {
     initSidebarAdmin();
     const admin = await verificarAdmin();
@@ -492,7 +582,7 @@ export async function initPrestamos() {
 
         const boton = form.querySelector('button[type="submit"]');
         if (boton) boton.disabled = true;
-        const { error } = await supabase.from('prestamos').insert(prestamo);
+        const { error } = await insertar('prestamos', prestamo);
         if (boton) boton.disabled = false;
 
         if (error) return alert('No se pudo registrar: ' + error.message);
@@ -501,6 +591,7 @@ export async function initPrestamos() {
         await Promise.all([cargarFormPrestamo(admin), cargarPrestamos()]);
     });
 
+    // Devolver libro
     document.getElementById('tabla-prestamos')?.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-devolver]');
         if (!btn) return;
@@ -526,6 +617,8 @@ async function cargarFormPrestamo(admin) {
         supabase.from('administradores').select('id_administrador, nombre').order('nombre'),
         supabase.from('configuracion').select('dias_prestamo').eq('id', 1).maybeSingle(),
     ]);
+
+    // conserva lo elegido al recargar
     const previo = {
         cliente: valor(form, 'id_cliente'),
         libro: valor(form, 'id_libro'),
@@ -614,7 +707,7 @@ export async function initReportes() {
             };
             if (!multa.id_prestamo) return alert('Elegí un préstamo.');
 
-            const { error } = await supabase.from('multas').insert(multa);
+            const { error } = await insertar('multas', multa);
             if (error) {
                 return alert(error.code === '23505'
                     ? 'Ese préstamo ya tiene una multa registrada.'
@@ -707,6 +800,7 @@ export async function initConfig() {
     setText('admin-nombre', admin.nombre);
     setText('admin-correo', admin.correo_electronico);
 
+    // Cambiar nombre
     document.getElementById('form-perfil')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -725,6 +819,7 @@ export async function initConfig() {
         alert('Perfil actualizado');
     });
 
+    // Cambiar contraseña (verifica la actual)
     document.getElementById('form-password')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -746,6 +841,7 @@ export async function initConfig() {
         form.reset();
     });
 
+    // Parámetros del sistema
     const formParam = document.getElementById('form-parametros');
     if (formParam) {
         const { data: cfg } = await supabase.from('configuracion').select('*').eq('id', 1).maybeSingle();
@@ -773,6 +869,8 @@ export async function initConfig() {
             alert('Parámetros guardados');
         });
     }
+
+    // Zona de peligro
     document.getElementById('btnLimpiarMultasPagadas')?.addEventListener('click', async () => {
         if (!confirm('¿Eliminar TODAS las multas pagadas? No se puede deshacer.')) return;
 
