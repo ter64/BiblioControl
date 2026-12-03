@@ -231,9 +231,6 @@
 .estado-devuelto { background: var(--color-menu-bg); color: #777; }
 .estado-reservado { background: var(--color-menu-active); color: var(--color-dos); }
 
-.admin-table td button + button {
-    margin-left: 6x;
-}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

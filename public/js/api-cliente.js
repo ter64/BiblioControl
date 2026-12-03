@@ -629,13 +629,6 @@ async function cargarHistorialPorEstado(cliente, estado) {
             .from('multas')
             .select('id_multa, importe, estado, prestamos!inner(id_prestamo, id_cliente, fecha_devolucion_prevista, libros(titulo, categorias(nombre_categoria)))')
             .eq('prestamos.id_cliente', idCliente));
-    } else if (estado === 'reserva') {
-        ({ data, error } = await supabase
-            .from('reservas')
-            .select('id_reserva, fecha_reserva, fecha_limite, estado, libros(titulo, categorias(nombre_categoria))')
-            .eq('id_cliente', idCliente)
-            .in('estado', ['pendiente', 'confirmado'])
-            .order('fecha_reserva', { ascending: false }));
     } else if (estado === 'notificacion') {
         ({ data, error } = await supabase
             .from('notificaciones')
@@ -655,7 +648,6 @@ async function cargarHistorialPorEstado(cliente, estado) {
     if (!data?.length) { contenedor.innerHTML = '<p>Sin registros.</p>'; return; }
 
     if (estado === 'notificacion') return renderNotificaciones(contenedor, data, cliente);
-    if (estado === 'reserva') return renderReservasHistorial(contenedor, data);
     renderPrestamosHistorial(contenedor, data, estado);
 }
 
