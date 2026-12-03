@@ -232,7 +232,7 @@
 .estado-reservado { background: var(--color-menu-active); color: var(--color-dos); }
 
 .admin-table td button + button {
-    margin-left: 6px;
+    margin-left: 6x;
 }
 
 /* ---------- Responsive ---------- */
