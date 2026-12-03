@@ -165,13 +165,6 @@ export async function initInicio() {
         return { estado, count: count ?? 0 };
     }));
 
-    const tbodyEstados = document.getElementById('tabla-estados');
-    if (tbodyEstados) {
-        tbodyEstados.innerHTML = conteos
-            .map(c => `<tr><td>${estadoBadge(c.estado)}</td><td>${c.count}</td></tr>`)
-            .join('');
-    }
-
     // Actividad reciente
     const lista = document.getElementById('lista-actividad');
     if (lista) {
