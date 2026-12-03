@@ -1,3 +1,4 @@
+
 .dashboard {
     display: flex;
     flex-direction: column;
@@ -202,6 +203,15 @@
 .text-muted {
     color: #888;
     font-size: 14px;
+}
+
+.btn-cancelar {
+    background: var(--color-menu-bg);
+    color: var(--color-uno);
+}
+
+.btn-cancelar:hover {
+    background: var(--color-menu-active);
 }
 
 .estado-badge {
